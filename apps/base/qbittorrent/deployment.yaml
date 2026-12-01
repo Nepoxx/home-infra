@@ -25,7 +25,7 @@ spec:
                 - SYS_MODULE
           env:
             - name: VPN_SERVICE_PROVIDER
-              value: "nordvpn"
+              value: "protonvpn"
             - name: VPN_TYPE
               value: "wireguard"
             - name: WIREGUARD_PRIVATE_KEY
@@ -35,6 +35,16 @@ spec:
                   key: secret_key
             - name: SERVER_COUNTRIES
               value: "Canada"
+            - name: VPN_PORT_FORWARDING
+              value: "on"
+            - name: PORT_FORWARD_ONLY
+              value: "on"
+            # needs "Bypass authentication for clients on localhost" enabled in qBittorrent
+            - name: VPN_PORT_FORWARDING_UP_COMMAND
+              value: >-
+                /bin/sh -c 'wget -qO- --retry-connrefused
+                --post-data "json={\"listen_port\":{{PORTS}}}"
+                http://127.0.0.1:8085/api/v2/app/setPreferences'
             - name: BLOCK_IPV6
               value: "on"
             - name: DOT
