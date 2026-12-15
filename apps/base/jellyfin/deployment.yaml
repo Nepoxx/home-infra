@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # RWO volume + SQLite: never run two pods at once
+  selector:
+    matchLabels:
+      app: jellyfin
+  template:
+    metadata:
+      labels:
+        app: jellyfin
+    spec:
+      securityContext:
+        runAsUser: 967 # plex, owns the media
+        runAsGroup: 967
+        supplementalGroups:
+          - 989 # render, for /dev/dri/renderD128 (VA-API on the Vega iGPU)
+      containers:
+        - name: jellyfin
+          image: jellyfin/jellyfin:10.11.11
+          # device-cgroup filter blocks the mounted render node otherwise (same as immich, 662f0bc).
+          # shortcut: privileged is wide; a /dev/dri device plugin is the narrower fix if ever needed.
+          securityContext:
+            privileged: true
+          env:
+            - name: TZ
+              value: "America/New_York"
+            - name: JELLYFIN_PublishedServerUrl
+              value: "https://jellyfin.${base_domain}"
+          ports:
+            - containerPort: 8096
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8096
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8096
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            failureThreshold: 3
+            timeoutSeconds: 10
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /cache
+              name: cache
+            - mountPath: /media
+              name: media
+              readOnly: true
+            - mountPath: /dev/dri
+              name: dri
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: jellyfin-config
+        # Transcodes land here; throwaway. Pod is evicted (not the node) if it overflows.
+        # Also enable "Throttle transcodes" + "Delete segments" in Jellyfin playback settings.
+        - name: cache
+          emptyDir:
+            sizeLimit: 20Gi
+        - name: media
+          hostPath:
+            path: /media/external14tb/plex
+            type: Directory
+        - name: dri
+          hostPath:
+            path: /dev/dri
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+spec:
+  ports:
+    - name: http
+      port: 8096
+      protocol: TCP
+      targetPort: 8096
+  selector:
+    app: jellyfin
+  type: ClusterIP

@@ -12,3 +12,4 @@ resources:
   #- ../base/valheim
   - ../base/forgejo
   - ../base/byparr
+  - ../base/jellyfin
