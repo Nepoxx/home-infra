@@ -39,7 +39,7 @@ spec:
       className: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
-        external-dns.alpha.kubernetes.io/target: ${ddns_target}
+        external-dns.kubernetes.io/target: ${ddns_target}
       hosts:
         - host: forgejo.${base_domain}
           paths:
@@ -67,7 +67,7 @@ spec:
     #     ingressClassName: traefik
     #     annotations:
     #       cert-manager.io/cluster-issuer: letsencrypt
-    #       external-dns.alpha.kubernetes.io/target: ${ddns_target}
+    #       external-dns.kubernetes.io/target: ${ddns_target}
     #     hosts:
     #       - host: overseerr.${base_domain}
     #         paths:
