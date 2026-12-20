@@ -4,6 +4,7 @@ namespace: immich
 resources:
   - namespace.yaml
   - pv.yaml
+  - cache-pvc.yaml
   - postgres.yaml
   - postgres-secret.yaml
   - email-secret.yaml
