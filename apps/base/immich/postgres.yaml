@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: postgres
-          # Official immich postgres image: vectorchord + pgvector preinstalled
-          image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+          # Official immich postgres image: vectorchord + pgvector preinstalled; -upgrade variant migrates older data dirs in place
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
           env:
             - name: POSTGRES_DB
               value: immich
